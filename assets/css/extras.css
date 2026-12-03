@@ -46,8 +46,43 @@
    The precompiled main.css dropped these (Tailwind treeshaking), so narrow
    screens overflowed horizontally on pages containing tables. */
 .prose { overflow-wrap: break-word; }
-.prose table { display: block; width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-collapse: collapse; font-size: .875rem; }
+
+/* Tables: the render hook (layouts/_default/_markup/render-table.html) wraps
+   every Markdown table in .table-scroll. The scroll container is that wrapper,
+   not the <table>, so the table keeps a real table layout — `display:block` on
+   the table itself made the browser shrink columns to one word each instead of
+   overflowing. Cells get a floor width so a wide table stays readable and
+   scrolls, while narrow tables still fit 100% and show no scrollbar. */
+.prose .table-scroll { max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: #d4d4d8 transparent; }
+.prose .table-scroll:focus-visible { outline: 2px solid #a1a1aa; outline-offset: 2px; }
+.prose .table-scroll::-webkit-scrollbar { height: 8px; }
+.prose .table-scroll::-webkit-scrollbar-track { background: transparent; }
+.prose .table-scroll::-webkit-scrollbar-thumb { background: #d4d4d8; border-radius: 9999px; }
+
+/* Edge shadow on the scroll container: macOS and iOS hide overlay scrollbars,
+   so a wide table would look like it is simply cut off. The two `local` layers
+   scroll with the content and mask the shadows at each end, which means the
+   shadow appears only while there is something left to scroll — and a table
+   that fits shows neither a shadow nor a scrollbar. */
+.prose .table-scroll {
+  background:
+    linear-gradient(to right, #fff 30%, rgba(255, 255, 255, 0)) left center,
+    linear-gradient(to left, #fff 30%, rgba(255, 255, 255, 0)) right center,
+    radial-gradient(farthest-side at 0 50%, rgba(24, 24, 27, .18), rgba(24, 24, 27, 0)) left center,
+    radial-gradient(farthest-side at 100% 50%, rgba(24, 24, 27, .18), rgba(24, 24, 27, 0)) right center;
+  background-repeat: no-repeat;
+  background-size: 2rem 100%, 2rem 100%, .75rem 100%, .75rem 100%;
+  background-attachment: local, local, scroll, scroll;
+  background-color: #fff;
+}
+.prose .table-scroll table { display: table; width: 100%; border-collapse: collapse; font-size: .875rem; }
+
+/* Fallback for hand-written HTML tables in content (no wrapper): the element
+   scrolls itself, which is the old behaviour and keeps the page from widening. */
+.prose > table { display: block; width: 100%; overflow-x: auto; border-collapse: collapse; font-size: .875rem; }
+
 .prose table th, .prose table td { border: 1px solid #e4e4e7; padding: .5rem .75rem; vertical-align: top; }
+.prose .table-scroll th, .prose .table-scroll td { min-width: 5.5rem; }
 .prose thead th { background: #f4f4f5; font-weight: 600; }
 .prose pre { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .prose img, .prose video, .prose iframe { max-width: 100%; height: auto; }

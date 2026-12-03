@@ -1,0 +1,39 @@
+{{- /*
+  Table render hook.
+
+  Every Markdown table is wrapped in a .table-scroll container so that tables
+  wider than the article column scroll horizontally inside their own box instead
+  of being clipped by the page edge (or squeezing columns down to one word).
+
+  tabindex="0" makes the region keyboard-scrollable, which also means screen
+  reader and keyboard users can reach the overflow content.
+
+  Column alignment from Markdown (:---, :--:, ---:) is re-applied inline because
+  this hook replaces Hugo's default table HTML.
+*/ -}}
+<div class="table-scroll" tabindex="0">
+  <table>
+    {{- with .THead }}
+    <thead>
+      {{- range . }}
+      <tr>
+        {{- range . }}
+        <th{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ .Text }}</th>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </thead>
+    {{- end }}
+    {{- with .TBody }}
+    <tbody>
+      {{- range . }}
+      <tr>
+        {{- range . }}
+        <td{{ with .Alignment }} style="text-align: {{ . }}"{{ end }}>{{ .Text }}</td>
+        {{- end }}
+      </tr>
+      {{- end }}
+    </tbody>
+    {{- end }}
+  </table>
+</div>
